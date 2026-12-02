@@ -2,14 +2,26 @@ from fastapi import FastAPI
 
 from src.api.routes import reviews
 
-app = FastAPI()
+app = FastAPI(
+    title="GitHub PR Reviewer",
+    description="A GitHub PR Reviewer",
+    version="0.1.0",
+    contact={
+        "name": "GitHub PR Reviewer",
+        "url": "https://github.com/github/github-pr-reviewer",
+    },
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
 
 app.include_router(reviews.router)
+
+import src.api.middleware  # noqa: F401
 
 
 @app.get("/")
 def read_root():
-    return {"message": "Hello, World!"}
+    return {"message": "Welcome to GitHub PR Reviewer!"}
 
 
 def start() -> None:
