@@ -36,19 +36,27 @@ def review_and_post(gh: GithubClient, llm, owner: str, repo: str, number: int) -
 
     resp = gh.create_review(owner, repo, number, payload)
 
-    if not resp.ok:
-        log.error(
-            "review post failed for %s/%s#%s: %s %s",
-            owner,
-            repo,
-            number,
-            resp.status_code,
-            resp.text,
-        )
+    return resp
 
-    return {
-        "pull_number": number,
-        "status": resp.status_code,
-        "inline": len(inline),
-        "unplaced": len(unplaced),
-    }
+    # if not resp.ok:
+    #     return {
+    #         "pull_number": number,
+    #         "status": resp.status_code,
+    #         "inline": len(inline),
+    #         "unplaced": len(unplaced),
+    #     }
+    #     log.error(
+    #         "review post failed for %s/%s#%s: %s %s",
+    #         owner,
+    #         repo,
+    #         number,
+    #         resp.status_code,
+    #         resp.text,
+    #     )
+
+    # return {
+    #     "pull_number": number,
+    #     "status": resp.status_code,
+    #     "inline": len(inline),
+    #     "unplaced": len(unplaced),
+    # }

@@ -1,9 +1,12 @@
+import logging
+
 import requests
 from langchain.tools import tool
 
 from src.github.client import GithubClient
 from src.schema import PullRequest
 
+log = logging.getLogger(__name__)
 MAX_CHARS = 8000
 
 
@@ -13,14 +16,14 @@ def _clip(text: str) -> str:
 
 def build_review_tools(gh: GithubClient, pr: PullRequest) -> list:
 
-    owner, repo, sha = pr.owner, pr.repo, pr.head_sha
+    owner, repo, ref = pr.owner, pr.repo, pr.head_sha
 
     @tool
     def read_file(path: str, start_line: int = 1, end_line: int = 200) -> str:
         """Read lines of a file at the PR's head commit. Use this to see the full
         function or surrounding code for a changed hunk. Lines are 1-indexed."""
         try:
-            lines = gh.get_file_text(owner, repo, path, sha).splitlines()
+            lines = gh.get_file_text(owner, repo, path, ref).splitlines()
         except requests.HTTPError as e:
             return f"error: could not read {path}: {e.response.status_code}"
 
@@ -45,7 +48,7 @@ def build_review_tools(gh: GithubClient, pr: PullRequest) -> list:
         """List file paths in the repo at the PR's head commit, optionally filtered
         by a path prefix such as 'tests/'. Use it to check whether tests exist."""
         try:
-            paths = [p for p in gh.list_tree(owner, repo, sha) if p.startswith(prefix)]
+            paths = [p for p in gh.list_tree(owner, repo, ref) if p.startswith(prefix)]
         except requests.HTTPError as e:
             return f"error: could not list files: {e.response.status_code}"
         return _clip("\n".join(paths)) or "no files"
@@ -53,8 +56,9 @@ def build_review_tools(gh: GithubClient, pr: PullRequest) -> list:
     @tool
     def get_ci_status() -> str:
         """Get the CI check results (name, status, conclusion) for the PR's head commit."""
+        log.info("tool called: get_ci_status ref=%s", ref)
         try:
-            runs = gh.get_check_runs(owner, repo, sha)
+            runs = gh.get_check_runs(owner, repo, ref)
         except requests.HTTPError as e:
             return f"error: CI check failed: {e.response.status_code}"
         return (

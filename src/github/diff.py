@@ -1,6 +1,6 @@
 import re
 
-HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")  # @@ -a,b +c,d @@
 
 
 def commentable_lines(patch: str) -> set[int]:

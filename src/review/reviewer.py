@@ -1,3 +1,5 @@
+import logging
+
 from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 
@@ -5,6 +7,8 @@ from src.agents.tools import build_review_tools
 from src.github.client import GithubClient
 from src.review.prompts import review_pr_prompt
 from src.schema import PullRequest, ReviewDraft
+
+log = logging.getLogger(__name__)
 
 
 def build_llm(model: str = "gpt-5.4-mini-2026-03-17") -> ChatOpenAI:
