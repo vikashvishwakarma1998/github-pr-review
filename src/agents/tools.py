@@ -53,17 +53,4 @@ def build_review_tools(gh: GithubClient, pr: PullRequest) -> list:
             return f"error: could not list files: {e.response.status_code}"
         return _clip("\n".join(paths)) or "no files"
 
-    @tool
-    def get_ci_status() -> str:
-        """Get the CI check results (name, status, conclusion) for the PR's head commit."""
-        log.info("tool called: get_ci_status ref=%s", ref)
-        try:
-            runs = gh.get_check_runs(owner, repo, ref)
-        except requests.HTTPError as e:
-            return f"error: CI check failed: {e.response.status_code}"
-        return (
-            "\n".join(f"{c['name']}: {c['status']}/{c['conclusion']}" for c in runs)
-            or "no checks"
-        )
-
-    return [read_file, search_code, list_files, get_ci_status]
+    return [read_file, search_code, list_files]
