@@ -27,19 +27,17 @@ async def get_reviews(
         Field(description="The LLM dependency for the request"),
     ],
 ):
-    data = await request.json()
+    pull_request = request.pull_request
 
-    if data.get("action") != "ready_for_review" or data.get("pull_request") is None:
+    if request.action not in ["ready_for_review", "edited"] or pull_request is None:
         return FailureResponse(
             message="Action is not ready_for_review or pull_request is not found"
         )
 
-    pull_request = data.get("pull_request")
-    pr_number = pull_request["number"]
-
-    owner = pull_request["user"]["login"]
-    repo = pull_request["base"]["repo"]["name"]
-    head_sha = pull_request["head"]["sha"]
+    pr_number = pull_request.number
+    owner = pull_request.user.login
+    repo = pull_request.base.repo.name
+    head_sha = pull_request.head.sha
 
     logging.info(
         f"owner: {owner}, pr_number: {pr_number}, repo: {repo}, head_sha: {head_sha}"
@@ -47,15 +45,18 @@ async def get_reviews(
 
     result = review_and_post(gh, llm, owner, repo, pr_number)
 
-    if not result.ok:
-        return FailureResponse(message=f"Failed to review pull request: {result.text}")
-    else:
-        result = result.json()
-        return ReviewResponse(
-            message="Pull request reviewed successfully",
-            commit_id=result["commit_id"],
-            state=result["state"],
-            user=result["user"]["login"],
-            comments=result["body"] or "",
-            pull_request_url=result["pull_request_url"],
-        )
+    if not getattr(result, "ok", False):
+        detail = getattr(result, "text", None)
+        if detail is None and isinstance(result, dict):
+            detail = result.get("status", "")
+        return FailureResponse(message=f"Failed to review pull request: {detail}")
+
+    posted = result.json()
+    return ReviewResponse(
+        message="Pull request reviewed successfully",
+        commit_id=posted["commit_id"],
+        state=posted["state"],
+        user=posted["user"]["login"],
+        comments=posted["body"] or "",
+        pull_request_url=posted["pull_request_url"],
+    )

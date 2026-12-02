@@ -4,15 +4,18 @@ Instructions for AI coding agents (Claude Code, Cursor) working in this project.
 
 ## Project overview
 
-Describe your project here: what it does, the main folders, and how to run it.
+GitHub pull request reviewer. `uv run start` serves the webhook at `POST /reviews`. `uv run main.py <owner> <repo> [pull_number]` reviews from the command line. Both call `src/pipeline.py`. Setup is in `README.md`. Module behavior is in `docs/architecture.md`.
 
 ## Commands
 
-- Install: `npm install`
-- Test: `npm test`
-- Lint: `npm run lint`
+Run these from the project root (the directory that contains `pyproject.toml`).
 
-Change these to match your project.
+- Install: `uv sync`
+- Test: `uv run pytest`
+- Server: `uv run start`
+- One pull request: `uv run main.py <owner> <repo> <pull_number>`
+
+Python 3.14 or newer is required. There is no lint script. Copy `.env.example` to `.env` before a live review. Tests mock GitHub and the model, so they run without those secrets.
 
 ## Before you say a task is done
 

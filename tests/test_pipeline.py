@@ -70,12 +70,9 @@ def test_review_and_post_places_only_comments_on_commentable_lines_inline(
     assert payload["comments"][0]["line"] == 1
     assert "### Other findings" in payload["body"]
     assert "Line not in patch" in payload["body"]
-    assert result == {
-        "pull_number": 42,
-        "status": 201,
-        "inline": 1,
-        "unplaced": 1,
-    }
+    assert result is response
+    assert result.ok is True
+    assert result.status_code == 201
 
 
 @patch("src.pipeline.review_pull_request")
@@ -102,6 +99,7 @@ def test_review_and_post_returns_status_when_github_rejects_review(mock_review):
 
     result = review_and_post(gh, MagicMock(), "acme", "app", 7)
 
-    assert result["status"] == 422
-    assert result["inline"] == 1
-    assert result["unplaced"] == 0
+    assert result.ok is False
+    assert result.status_code == 422
+    assert result.text == "error"
+    assert len(gh.create_review.call_args.args[3]["comments"]) == 1
