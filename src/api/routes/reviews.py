@@ -29,7 +29,10 @@ async def get_reviews(
 ):
     pull_request = request.pull_request
 
-    if request.action not in ["ready_for_review", "edited"] or pull_request is None:
+    if (
+        request.action not in ["opened", "ready_for_review", "synchronize", "edited"]
+        or pull_request is None
+    ):
         return FailureResponse(
             message="Action is not ready_for_review or pull_request is not found"
         )
